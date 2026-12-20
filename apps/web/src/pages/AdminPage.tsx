@@ -4,7 +4,26 @@ import { ApiError, apiRequest } from '../lib/api';
 
 const ADMIN_TOKEN_KEY = 'iubat_strangers_admin_token';
 
-type AdminTab = 'reports' | 'users' | 'words' | 'audit';
+type AdminTab = 'overview' | 'reports' | 'users' | 'words' | 'audit';
+
+interface DashboardStats {
+  live: {
+    onlineNow: number;
+    searchingNow: number;
+    inChatNow: number;
+  };
+  totalUniqueUsers: number;
+  allTimePeakOnline: number;
+  todayPeakOnline: number;
+  totalMessagesDelivered: number;
+  messagesLast24h: number;
+  totalChatsStarted: number;
+  totalChatsEnded: number;
+  totalFlaggedMessages: number;
+  totalReportsFiled: number;
+  openReports: number;
+  activeBans: number;
+}
 
 interface ReportItem {
   id: string;
@@ -72,8 +91,9 @@ export function AdminPage() {
   const [loggingIn, setLoggingIn] = useState(false);
 
   // Dashboard state
-  const [tab, setTab] = useState<AdminTab>('reports');
+  const [tab, setTab] = useState<AdminTab>('overview');
   const [notice, setNotice] = useState<string | null>(null);
+  const [stats, setStats] = useState<DashboardStats | null>(null);
   const [reports, setReports] = useState<ReportItem[]>([]);
   const [words, setWords] = useState<BannedWordItem[]>([]);
   const [auditLogs, setAuditLogs] = useState<AuditLogItem[]>([]);
@@ -112,7 +132,12 @@ export function AdminPage() {
   const loadTabData = useCallback(
     async (activeTab: AdminTab, authToken: string) => {
       try {
-        if (activeTab === 'reports') {
+        if (activeTab === 'overview') {
+          const data = await apiRequest<{ stats: DashboardStats }>('/admin/dashboard', {
+            token: authToken,
+          });
+          setStats(data.stats);
+        } else if (activeTab === 'reports') {
           const data = await apiRequest<{ reports: ReportItem[] }>('/admin/reports', {
             token: authToken,
           });
@@ -354,6 +379,7 @@ export function AdminPage() {
       <nav aria-label="Admin sections" className="mt-4 flex flex-wrap gap-2">
         {(
           [
+            ['overview', 'Overview'],
             ['reports', 'Reports'],
             ['users', 'Users & Bans'],
             ['words', 'Word List'],
@@ -382,6 +408,78 @@ export function AdminPage() {
         >
           {notice}
         </p>
+      )}
+
+      {tab === 'overview' && (
+        <section className="mt-4 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-surface-text">Live &amp; All-Time Summary</h2>
+            <button
+              type="button"
+              onClick={() => void loadTabData('overview', token)}
+              className="min-h-[36px] rounded-xl border border-surface-border bg-surface px-3 text-xs font-semibold hover:bg-surface-alt"
+            >
+              Refresh
+            </button>
+          </div>
+
+          {!stats ? (
+            <p className="rounded-2xl border border-surface-border bg-surface p-6 text-center text-sm text-surface-muted">
+              Loading metrics…
+            </p>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {[
+                { label: 'Online now', value: stats.live.onlineNow, accent: true },
+                { label: 'Searching now', value: stats.live.searchingNow },
+                { label: 'Active chats now', value: stats.live.inChatNow },
+                {
+                  label: 'Total unique browsers',
+                  value: stats.totalUniqueUsers,
+                },
+                {
+                  label: 'Max active users (all-time)',
+                  value: stats.allTimePeakOnline,
+                  sub: `Today peak: ${stats.todayPeakOnline.toLocaleString()}`,
+                },
+                {
+                  label: 'Messages delivered (till date)',
+                  value: stats.totalMessagesDelivered,
+                  sub: `Last 24h: ${stats.messagesLast24h.toLocaleString()}`,
+                },
+                {
+                  label: 'Successful pairs (till date)',
+                  value: stats.totalChatsStarted,
+                  sub: `Ended: ${stats.totalChatsEnded.toLocaleString()}`,
+                },
+                {
+                  label: 'Flagged messages',
+                  value: stats.totalFlaggedMessages,
+                },
+                {
+                  label: 'Reports / Active bans',
+                  value: stats.openReports,
+                  sub: `Total reports: ${stats.totalReportsFiled.toLocaleString()} · Bans: ${stats.activeBans.toLocaleString()}`,
+                },
+              ].map((card) => (
+                <div
+                  key={card.label}
+                  className="rounded-2xl border border-surface-border bg-surface p-4 shadow-sm"
+                >
+                  <p className="text-xs text-surface-muted">{card.label}</p>
+                  <p
+                    className={`mt-1 font-display text-2xl font-bold ${
+                      card.accent ? 'text-brand-success' : 'text-surface-text'
+                    }`}
+                  >
+                    {card.value.toLocaleString()}
+                  </p>
+                  {card.sub && <p className="mt-1 text-[11px] text-surface-muted">{card.sub}</p>}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       )}
 
       {tab === 'reports' && (

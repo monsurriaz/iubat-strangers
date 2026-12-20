@@ -13,6 +13,7 @@ import { createReportsRouter } from './http/reports.js';
 import { logger } from './logger.js';
 import type { AdminStore } from './modules/auth/admin.js';
 import type { UserStore } from './modules/auth/guest.js';
+import type { AdminDashboardStats, MetricsCollector } from './modules/metrics/counters.js';
 import type { ProfanityMatcher } from './modules/moderation/profanity.js';
 import type { ReportStore } from './modules/moderation/reports.js';
 import type { RoomReportContext } from './sockets/chat.js';
@@ -25,6 +26,8 @@ export interface CreateAppOptions {
   adminStore?: AdminStore;
   feedbackStore?: FeedbackStore;
   profanityMatcher?: ProfanityMatcher;
+  metrics?: MetricsCollector;
+  getDashboardStats?: () => Promise<AdminDashboardStats>;
   getOnlineCount?: () => number;
   blockByRoom?: (blockerId: string, roomId: string) => Promise<{ blocked: boolean }>;
   getReportContextForRoom?: (reporterId: string, roomId: string) => RoomReportContext | null;
@@ -51,6 +54,8 @@ export function createApp({
   adminStore,
   feedbackStore,
   profanityMatcher,
+  metrics,
+  getDashboardStats,
   getOnlineCount,
   blockByRoom,
   getReportContextForRoom,
@@ -113,7 +118,7 @@ export function createApp({
   });
 
   if (userStore) {
-    app.use(createAuthRouter({ config, userStore, now }));
+    app.use(createAuthRouter({ config, userStore, metrics, now }));
   }
 
   if (blockByRoom) {
@@ -121,7 +126,7 @@ export function createApp({
   }
 
   if (reportStore && getReportContextForRoom) {
-    app.use(createReportsRouter({ config, reportStore, getReportContextForRoom, now }));
+    app.use(createReportsRouter({ config, reportStore, getReportContextForRoom, metrics, now }));
   }
 
   if (feedbackStore) {
@@ -129,7 +134,7 @@ export function createApp({
   }
 
   if (adminStore && profanityMatcher) {
-    app.use(createAdminRouter({ config, adminStore, profanityMatcher, now }));
+    app.use(createAdminRouter({ config, adminStore, profanityMatcher, getDashboardStats, now }));
   }
 
   // Single-service production mode: serve built web assets from apps/web/dist

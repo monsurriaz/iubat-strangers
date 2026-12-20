@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { GuestAuthResponse, MeResponse, RestoreAuthResponse } from '@iubat-strangers/shared';
 import type { AppConfig } from '../config.js';
 import { logger } from '../logger.js';
+import type { MetricsCollector } from '../modules/metrics/counters.js';
 import {
   generateBackupCode,
   hashBackupCode,
@@ -24,6 +25,7 @@ export interface AuthenticatedRequest extends Request {
 export interface CreateAuthRouterOptions {
   config: AppConfig;
   userStore: UserStore;
+  metrics?: MetricsCollector;
   now?: () => number;
 }
 
@@ -73,6 +75,7 @@ export function createRequireUserAuth(config: AppConfig, now: () => number = () 
 export function createAuthRouter({
   config,
   userStore,
+  metrics,
   now = () => Date.now(),
 }: CreateAuthRouterOptions): Router {
   const router = express.Router();
@@ -133,6 +136,7 @@ export function createAuthRouter({
         now(),
       );
 
+      metrics?.incNewGuest();
       logger.info('auth.guest_created', { userId: created.id, ipHash: ipHash.slice(0, 12) });
 
       const payload: GuestAuthResponse = {

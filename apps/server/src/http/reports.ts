@@ -4,6 +4,7 @@ import { REPORT_REASONS } from '@iubat-strangers/shared';
 import type { AppConfig } from '../config.js';
 import { logger } from '../logger.js';
 import { InMemoryRateLimiter } from '../modules/auth/rateLimit.js';
+import type { MetricsCollector } from '../modules/metrics/counters.js';
 import type { ReportStore } from '../modules/moderation/reports.js';
 import type { BufferedMessage } from '../modules/rooms/ramBuffer.js';
 import type { RoomReportContext } from '../sockets/chat.js';
@@ -29,6 +30,7 @@ export interface CreateReportsRouterOptions {
   config: AppConfig;
   reportStore: ReportStore;
   getReportContextForRoom: (reporterId: string, roomId: string) => RoomReportContext | null;
+  metrics?: MetricsCollector;
   now?: () => number;
 }
 
@@ -36,6 +38,7 @@ export function createReportsRouter({
   config,
   reportStore,
   getReportContextForRoom,
+  metrics,
   now = () => Date.now(),
 }: CreateReportsRouterOptions): Router {
   const router = express.Router();
@@ -95,6 +98,7 @@ export function createReportsRouter({
         evidenceSource,
       });
 
+      metrics?.incReportFiled();
       logger.info('moderation.report_created', {
         reportId: created.id,
         reason,

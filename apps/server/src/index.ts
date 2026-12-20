@@ -6,6 +6,7 @@ import { logger } from './logger.js';
 import { createPgAdminStore } from './modules/auth/admin.js';
 import { createPgUserStore } from './modules/auth/guest.js';
 import { createPgFeedbackStore } from './http/feedback.js';
+import { MetricsCollector } from './modules/metrics/counters.js';
 import { createPgBlockStore } from './modules/moderation/blocks.js';
 import {
   ProfanityMatcher,
@@ -24,6 +25,7 @@ const blockStore = createPgBlockStore(pool);
 const reportStore = createPgReportStore(pool);
 const moderationStore = createPgModerationStore(pool, config);
 const profanityMatcher = new ProfanityMatcher(loadSeedBannedWords());
+const metrics = new MetricsCollector();
 
 let shuttingDown = false;
 let onlineCountFn = () => 0;
@@ -43,6 +45,13 @@ const app = createApp({
   adminStore,
   feedbackStore,
   profanityMatcher,
+  metrics,
+  getDashboardStats: () =>
+    metrics.getDashboardStats(pool, {
+      onlineNow: chatRuntime.getOnlineCount(),
+      searchingNow: chatRuntime.getQueue().size(),
+      inChatNow: chatRuntime.getRoomManager().count(),
+    }),
   getOnlineCount: () => onlineCountFn(),
   blockByRoom: (blockerId, roomId) => blockByRoomFn(blockerId, roomId),
   getReportContextForRoom: (reporterId, roomId) => reportContextFn(reporterId, roomId),
@@ -55,6 +64,7 @@ const chatRuntime = attachChatSockets({
   blockStore,
   moderationStore,
   profanityMatcher,
+  metrics,
   isAcceptingQueueJoins: () => !shuttingDown,
 });
 
@@ -62,16 +72,30 @@ onlineCountFn = chatRuntime.getOnlineCount;
 blockByRoomFn = chatRuntime.blockByRoom;
 reportContextFn = chatRuntime.getReportContextForRoom;
 
+const sampleTimer = setInterval(() => {
+  metrics.recordOnlineCount(chatRuntime.getOnlineCount());
+}, config.metricsSampleIntervalMs);
+sampleTimer.unref?.();
+
+const flushTimer = setInterval(() => {
+  void metrics.flushToDb(pool);
+}, config.metricsFlushIntervalMs);
+flushTimer.unref?.();
+
 const shutdownState = createShutdownHandler({
   httpServer,
   emitRestarting: (payload) => {
     shuttingDown = true;
     chatRuntime.emitRestarting(payload);
   },
-  closeSocketServer: () => chatRuntime.close(),
+  closeSocketServer: () => {
+    clearInterval(sampleTimer);
+    clearInterval(flushTimer);
+    return chatRuntime.close();
+  },
   closeDatabase: closePool,
   flushCounters: async () => {
-    // Phase 10 wires hourly/SIGTERM metrics counter flush to metrics_hourly and metrics_kv.
+    await metrics.flushToDb(pool);
   },
   graceMs: config.shutdownGraceMs,
   exit: (code) => process.exit(code),
@@ -87,6 +111,8 @@ for (const signal of ['SIGTERM', 'SIGINT'] as const) {
     void shutdownState.shutdown(signal);
   });
 }
+
+void metrics.initFromDb(pool);
 
 void loadOrSeedBannedWords(pool)
   .then((words) => {

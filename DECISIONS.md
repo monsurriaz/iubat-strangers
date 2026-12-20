@@ -101,3 +101,6 @@ This file records phase-level decisions where the specification allows options o
    - `About`, `Help` (linking to `https://iubat.edu/student-counseling/`), `Terms`, and `Privacy` are **DRAFT** copy written to match the exact current behavior (no stranger-chat storage, up to 30 messages buffered in RAM for reports, guest SHA-256 backup code hash, HMAC-SHA256 hashed IPs, Turnstile).
 3. **IUBAT varsity polish.**
    - Added `Roboto Slab` + `Inter` fonts in `apps/web/index.html` and the green (`#008100`) + maroon (`#9B111E`) `PennantBar` on the Home card, static page cards, and Chat header.
+4. **Basic admin Overview metrics pulled forward into Release 1.**
+   - Per product-owner request, added `MetricsCollector` (`apps/server/src/modules/metrics/counters.ts`), `GET /admin/dashboard`, and an **Overview** tab in `/admin` showing live counts (`onlineNow`, `searchingNow`, `inChatNow`) and cumulative/all-time counts (`totalUniqueUsers`, `allTimePeakOnline`, `todayPeakOnline`, `totalMessagesDelivered`, `messagesLast24h`, `totalChatsStarted`, `totalChatsEnded`, `totalFlaggedMessages`, `openReports`, `totalReportsFiled`, `activeBans`).
+   - Counters flush hourly and on `SIGTERM` into `metrics_hourly` and `metrics_kv` and never contain message content. Recharts graphs and the Feedback inbox remain in Phase 10 (Release 7).

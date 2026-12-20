@@ -12,6 +12,7 @@ import {
   type AdminStore,
 } from '../modules/auth/admin.js';
 import { hashIp } from '../modules/auth/guest.js';
+import type { AdminDashboardStats } from '../modules/metrics/counters.js';
 import type { ProfanityMatcher } from '../modules/moderation/profanity.js';
 import { extractBearerToken } from './auth.js';
 
@@ -55,6 +56,7 @@ export interface CreateAdminRouterOptions {
   config: AppConfig;
   adminStore: AdminStore;
   profanityMatcher: ProfanityMatcher;
+  getDashboardStats?: () => Promise<AdminDashboardStats>;
   now?: () => number;
 }
 
@@ -64,6 +66,7 @@ export function createAdminRouter({
   config,
   adminStore,
   profanityMatcher,
+  getDashboardStats,
   now = () => Date.now(),
 }: CreateAdminRouterOptions): Router {
   const router = express.Router();
@@ -202,6 +205,16 @@ export function createAdminRouter({
       });
       res.status(500).json({ error: 'Unable to process login.' });
     }
+  });
+
+  // GET /admin/dashboard
+  router.get('/admin/dashboard', requireAdminAuth, async (_req: AdminRequest, res: Response) => {
+    if (!getDashboardStats) {
+      res.status(501).json({ error: 'Dashboard stats unavailable.' });
+      return;
+    }
+    const stats = await getDashboardStats();
+    res.status(200).json({ stats });
   });
 
   // GET /admin/reports?status=open|actioned|dismissed

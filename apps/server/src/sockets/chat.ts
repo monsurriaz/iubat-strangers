@@ -19,6 +19,7 @@ import {
   type TurnstileVerifier,
 } from '../modules/auth/turnstile.js';
 import { MatchQueue } from '../modules/matching/queue.js';
+import type { MetricsCollector } from '../modules/metrics/counters.js';
 import type { BlockStore } from '../modules/moderation/blocks.js';
 import { containsPersonalInfo } from '../modules/moderation/nudges.js';
 import { ProfanityMatcher } from '../modules/moderation/profanity.js';
@@ -67,6 +68,7 @@ export interface AttachChatSocketsOptions {
   blockStore: BlockStore;
   moderationStore?: ModerationStore;
   profanityMatcher?: ProfanityMatcher;
+  metrics?: MetricsCollector;
   isAcceptingQueueJoins: () => boolean;
   verifyTurnstile?: TurnstileVerifier;
   now?: () => number;
@@ -111,6 +113,7 @@ export function attachChatSockets({
   blockStore,
   moderationStore = createInMemoryModerationStore(config),
   profanityMatcher = new ProfanityMatcher([]),
+  metrics,
   isAcceptingQueueJoins,
   verifyTurnstile = createTurnstileVerifier(config),
   now = () => Date.now(),
@@ -165,6 +168,7 @@ export function attachChatSockets({
   const endRoomAndNotifyPartner = (roomId: string, leavingUserId: string) => {
     const room = rooms.destroyRoom(roomId);
     if (!room) return null;
+    metrics?.incChatEnded();
     rememberRecentRoom(room);
     const partner = rooms.getPartner(room, leavingUserId);
     if (partner) {
@@ -217,6 +221,7 @@ export function attachChatSockets({
         config.reportBufferSize,
       );
 
+      metrics?.incChatStarted();
       logger.info('match.created', { roomId: room.roomId });
 
       const matchPayload = {
@@ -238,6 +243,7 @@ export function attachChatSockets({
       onlineSocketsByUser.set(userId, userSockets);
     }
     userSockets.add(socket.id);
+    metrics?.recordOnlineCount(getOnlineCount());
 
     msgLimiters.set(
       socket.id,
@@ -392,6 +398,8 @@ export function attachChatSockets({
       const profanity = profanityMatcher.check(trimmed);
       const id = rooms.nextMessageId(room);
       const at = new Date(now()).toISOString();
+
+      metrics?.incMessageSent(profanity.flagged);
 
       // Store only in per-room RAM ring buffer (deleted when room + grace expires)
       room.ramBuffer.push({
