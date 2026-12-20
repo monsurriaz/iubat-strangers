@@ -90,3 +90,14 @@ This file records phase-level decisions where the specification allows options o
    - Severity `>= 2` increments `users.strikes` and applies cooldowns (`3` → 5 min, `6` → 1 h + automatic `open` report, `10` → 24 h automatic temporary ban pending admin review).
    - Per-room RAM ring buffer (`RoomRamBuffer`, max `30` messages) is kept only in memory and snapshots into `recentRooms` for the 60 s grace window so `POST /reports` can still attach `evidence_source = 'server_buffer'` right after a partner leaves.
    - If the room is already gone, `POST /reports` falls back to `clientSnapshot` with `evidence_source = 'client'`.
+
+## Phase 5 — Minimal Admin, Static Pages, IUBAT Theme, Updates Page
+
+1. **Admin auth without email (spec 25.2).**
+   - `npm run admin:add -- you@example.com` generates a 20-char random password (scrypt-hashed) and a 20-byte Base32 TOTP secret (encrypted at rest with AES-256-GCM using `ADMIN_TOTP_ENCRYPTION_KEY`), upserts into `admins`, and prints the password + terminal QR code once.
+   - `POST /admin/login { email, password, totp }` checks `ADMIN_EMAILS` allowlist, scrypt password, and RFC 6238 TOTP (±1 step). Every failure returns the identical `Invalid credentials.` error; 5 failures in 15 minutes lock out that IP/email.
+   - Admin JWT uses `typ: 'admin'` and `aud: 'admin'` (2-hour TTL), completely separate from student sessions.
+2. **Static pages (DRAFT per Part A.3).**
+   - `About`, `Help` (linking to `https://iubat.edu/student-counseling/`), `Terms`, and `Privacy` are **DRAFT** copy written to match the exact current behavior (no stranger-chat storage, up to 30 messages buffered in RAM for reports, guest SHA-256 backup code hash, HMAC-SHA256 hashed IPs, Turnstile).
+3. **IUBAT varsity polish.**
+   - Added `Roboto Slab` + `Inter` fonts in `apps/web/index.html` and the green (`#008100`) + maroon (`#9B111E`) `PennantBar` on the Home card, static page cards, and Chat header.

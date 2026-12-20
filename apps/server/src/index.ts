@@ -3,7 +3,9 @@ import { createApp } from './app.js';
 import { config } from './config.js';
 import { checkDbHealth, closePool, pool } from './db/pool.js';
 import { logger } from './logger.js';
+import { createPgAdminStore } from './modules/auth/admin.js';
 import { createPgUserStore } from './modules/auth/guest.js';
+import { createPgFeedbackStore } from './http/feedback.js';
 import { createPgBlockStore } from './modules/moderation/blocks.js';
 import {
   ProfanityMatcher,
@@ -16,6 +18,8 @@ import { createShutdownHandler } from './shutdown.js';
 import { attachChatSockets, type RoomReportContext } from './sockets/chat.js';
 
 const userStore = createPgUserStore(pool);
+const adminStore = createPgAdminStore(pool);
+const feedbackStore = createPgFeedbackStore(pool);
 const blockStore = createPgBlockStore(pool);
 const reportStore = createPgReportStore(pool);
 const moderationStore = createPgModerationStore(pool, config);
@@ -36,6 +40,9 @@ const app = createApp({
   checkDb: checkDbHealth,
   userStore,
   reportStore,
+  adminStore,
+  feedbackStore,
+  profanityMatcher,
   getOnlineCount: () => onlineCountFn(),
   blockByRoom: (blockerId, roomId) => blockByRoomFn(blockerId, roomId),
   getReportContextForRoom: (reporterId, roomId) => reportContextFn(reporterId, roomId),

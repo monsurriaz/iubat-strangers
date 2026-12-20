@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { TurnstileWidget } from './TurnstileWidget';
 
 const RULES = [
@@ -82,8 +83,23 @@ export function BeforeYouStartScreen({
             className="mt-0.5 h-5 w-5 shrink-0 accent-[#008100]"
           />
           <span>
-            I am <strong>18 or older</strong> and agree to the rules, <strong>Terms</strong> and{' '}
-            <strong>Privacy Policy</strong>.
+            I am <strong>18 or older</strong> and agree to the rules,{' '}
+            <Link
+              to="/terms"
+              target="_blank"
+              className="font-semibold text-brand-primary-text underline"
+            >
+              Terms
+            </Link>{' '}
+            and{' '}
+            <Link
+              to="/privacy"
+              target="_blank"
+              className="font-semibold text-brand-primary-text underline"
+            >
+              Privacy Policy
+            </Link>
+            .
           </span>
         </label>
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { CHAT_START_ANONYMOUS_NOTICE, MAX_MESSAGE_LENGTH } from '@iubat-strangers/shared';
 import { LogoBadge } from './LogoBadge';
+import { PennantBar } from './PennantBar';
 
 export interface ChatMessageItem {
   clientId: string;
@@ -173,106 +174,114 @@ export function ChatScreen({
   return (
     <div className="mx-auto flex h-[100dvh] w-full max-w-[660px] flex-col px-3 pb-3 pt-3">
       {/* Header pill */}
-      <header className="relative flex shrink-0 items-center justify-between rounded-2xl border border-surface-border bg-surface px-3.5 py-2.5 shadow-sm">
-        <div className="flex min-w-0 items-center gap-3">
-          <LogoBadge size="sm" />
-          <div className="min-w-0">
-            <h1 className="truncate text-sm font-semibold text-surface-text">{headerTitle}</h1>
-            <p className="flex items-center gap-1.5 text-xs text-surface-muted" aria-live="polite">
-              <span className="h-2 w-2 rounded-full bg-brand-success" />
-              <span className="font-medium text-surface-text">{onlineCount.toLocaleString()}</span>
-              <span>online</span>
-            </p>
-          </div>
-        </div>
-
-        <div className="relative" ref={menuRef}>
-          <button
-            type="button"
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-label="Chat menu"
-            aria-expanded={menuOpen}
-            aria-haspopup="menu"
-            className="flex h-11 w-11 items-center justify-center rounded-full text-surface-muted transition hover:bg-surface-alt hover:text-surface-text focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-success"
-          >
-            <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
-              <circle cx="12" cy="5" r="2" />
-              <circle cx="12" cy="12" r="2" />
-              <circle cx="12" cy="19" r="2" />
-            </svg>
-          </button>
-
-          {menuOpen && (
-            <div
-              role="menu"
-              className="absolute right-0 top-12 z-30 w-52 overflow-hidden rounded-2xl border border-surface-border bg-surface p-1.5 shadow-2xl"
-            >
-              <button
-                type="button"
-                role="menuitem"
-                disabled={isEnded}
-                onClick={() => {
-                  setMenuOpen(false);
-                  onEndChat();
-                }}
-                className="flex min-h-[44px] w-full items-center rounded-xl px-3 text-left text-sm font-medium text-surface-text transition hover:bg-surface-alt disabled:opacity-40"
+      <header className="relative shrink-0 overflow-hidden rounded-2xl border border-surface-border bg-surface shadow-sm">
+        <PennantBar />
+        <div className="flex items-center justify-between px-3.5 py-2.5">
+          <div className="flex min-w-0 items-center gap-3">
+            <LogoBadge size="sm" />
+            <div className="min-w-0">
+              <h1 className="truncate text-sm font-semibold text-surface-text">{headerTitle}</h1>
+              <p
+                className="flex items-center gap-1.5 text-xs text-surface-muted"
+                aria-live="polite"
               >
-                End chat
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onReportStub();
-                }}
-                className="flex min-h-[44px] w-full items-center rounded-xl px-3 text-left text-sm font-medium text-brand-danger transition hover:bg-surface-alt"
-              >
-                Report
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onBlock();
-                }}
-                className="flex min-h-[44px] w-full items-center rounded-xl px-3 text-left text-sm font-medium text-brand-danger transition hover:bg-surface-alt"
-              >
-                Block
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onSaveStub();
-                }}
-                className="flex min-h-[44px] w-full items-center rounded-xl px-3 text-left text-sm font-medium text-surface-text transition hover:bg-surface-alt"
-              >
-                Save message
-              </button>
-              <div className="my-1 border-t border-surface-border" />
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  onToggleTheme();
-                  setMenuOpen(false);
-                }}
-                className="flex min-h-[44px] w-full items-center justify-between rounded-xl px-3 text-left text-sm font-medium text-surface-text transition hover:bg-surface-alt"
-              >
-                <span>Dark mode</span>
-                <span
-                  className={`inline-flex h-5 w-9 items-center rounded-full px-0.5 transition ${
-                    isDark ? 'bg-brand-primary justify-end' : 'bg-surface-border justify-start'
-                  }`}
-                >
-                  <span className="h-4 w-4 rounded-full bg-white" />
+                <span className="h-2 w-2 rounded-full bg-brand-success" />
+                <span className="font-medium text-surface-text">
+                  {onlineCount.toLocaleString()}
                 </span>
-              </button>
+                <span>online</span>
+              </p>
             </div>
-          )}
+          </div>
+
+          <div className="relative" ref={menuRef}>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label="Chat menu"
+              aria-expanded={menuOpen}
+              aria-haspopup="menu"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-surface-muted transition hover:bg-surface-alt hover:text-surface-text focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-success"
+            >
+              <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="12" cy="5" r="2" />
+                <circle cx="12" cy="12" r="2" />
+                <circle cx="12" cy="19" r="2" />
+              </svg>
+            </button>
+
+            {menuOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 top-12 z-30 w-52 overflow-hidden rounded-2xl border border-surface-border bg-surface p-1.5 shadow-2xl"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={isEnded}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onEndChat();
+                  }}
+                  className="flex min-h-[44px] w-full items-center rounded-xl px-3 text-left text-sm font-medium text-surface-text transition hover:bg-surface-alt disabled:opacity-40"
+                >
+                  End chat
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onReportStub();
+                  }}
+                  className="flex min-h-[44px] w-full items-center rounded-xl px-3 text-left text-sm font-medium text-brand-danger transition hover:bg-surface-alt"
+                >
+                  Report
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onBlock();
+                  }}
+                  className="flex min-h-[44px] w-full items-center rounded-xl px-3 text-left text-sm font-medium text-brand-danger transition hover:bg-surface-alt"
+                >
+                  Block
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onSaveStub();
+                  }}
+                  className="flex min-h-[44px] w-full items-center rounded-xl px-3 text-left text-sm font-medium text-surface-text transition hover:bg-surface-alt"
+                >
+                  Save message
+                </button>
+                <div className="my-1 border-t border-surface-border" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    onToggleTheme();
+                    setMenuOpen(false);
+                  }}
+                  className="flex min-h-[44px] w-full items-center justify-between rounded-xl px-3 text-left text-sm font-medium text-surface-text transition hover:bg-surface-alt"
+                >
+                  <span>Dark mode</span>
+                  <span
+                    className={`inline-flex h-5 w-9 items-center rounded-full px-0.5 transition ${
+                      isDark ? 'bg-brand-primary justify-end' : 'bg-surface-border justify-start'
+                    }`}
+                  >
+                    <span className="h-4 w-4 rounded-full bg-white" />
+                  </span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
@@ -299,27 +308,42 @@ export function ChatScreen({
               className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
             >
               {isBlurredForReceiver ? (
-                <div className="max-w-[82%] rounded-[18px] rounded-bl-sm border border-brand-danger/40 bg-surface-alt px-4 py-2.5 text-sm">
-                  {!isRevealed ? (
-                    <button
-                      type="button"
-                      onClick={() => setRevealedIds((prev) => ({ ...prev, [msg.clientId]: true }))}
-                      className="flex flex-col items-start gap-1 text-left"
+                <>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setRevealedIds((prev) => ({ ...prev, [msg.clientId]: !isRevealed }))
+                    }
+                    aria-label={isRevealed ? 'Hide offensive message' : 'Reveal offensive message'}
+                    className={`max-w-[82%] whitespace-pre-wrap break-words rounded-[18px] rounded-bl-sm border px-4 py-2.5 text-left text-sm leading-relaxed transition ${
+                      isRevealed
+                        ? 'border-brand-danger/35 bg-surface-alt text-surface-text'
+                        : 'border-surface-border bg-surface-alt text-surface-text hover:border-brand-danger/40'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block transition-all duration-200 ${
+                        isRevealed ? 'blur-0' : 'select-none opacity-80 blur-[5px]'
+                      }`}
                     >
-                      <span className="text-xs font-semibold text-brand-danger">
+                      {msg.text}
+                    </span>
+                  </button>
+                  <div className="mt-1 flex items-center gap-2 px-1 text-[11px]">
+                    {!isRevealed ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setRevealedIds((prev) => ({ ...prev, [msg.clientId]: true }))
+                        }
+                        className="font-medium text-brand-danger/90 hover:underline"
+                      >
                         Hidden: offensive language. Tap to view.
-                      </span>
-                      <span aria-hidden="true" className="select-none text-surface-text/70 blur-sm">
-                        {msg.text}
-                      </span>
-                    </button>
-                  ) : (
-                    <div className="space-y-1.5">
-                      <p className="whitespace-pre-wrap break-words leading-relaxed text-surface-text">
-                        {msg.text}
-                      </p>
-                      <div className="flex items-center gap-3 text-[11px]">
-                        <span className="text-brand-danger">Offensive language</span>
+                      </button>
+                    ) : (
+                      <>
+                        <span className="font-medium text-brand-danger">Offensive language</span>
+                        <span className="text-surface-muted">·</span>
                         <button
                           type="button"
                           onClick={onReportStub}
@@ -327,10 +351,10 @@ export function ChatScreen({
                         >
                           Report
                         </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
+                      </>
+                    )}
+                  </div>
+                </>
               ) : (
                 <div
                   className={`max-w-[82%] whitespace-pre-wrap break-words rounded-[18px] px-4 py-2.5 text-sm leading-relaxed ${

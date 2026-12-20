@@ -5,11 +5,15 @@ import express, { type Express, type NextFunction, type Request, type Response }
 import helmet from 'helmet';
 import type { HealthResponse, OnlineStatsResponse } from '@iubat-strangers/shared';
 import type { AppConfig } from './config.js';
+import { createAdminRouter } from './http/admin.js';
 import { createAuthRouter } from './http/auth.js';
 import { createBlocksRouter } from './http/blocks.js';
+import { createFeedbackRouter, type FeedbackStore } from './http/feedback.js';
 import { createReportsRouter } from './http/reports.js';
 import { logger } from './logger.js';
+import type { AdminStore } from './modules/auth/admin.js';
 import type { UserStore } from './modules/auth/guest.js';
+import type { ProfanityMatcher } from './modules/moderation/profanity.js';
 import type { ReportStore } from './modules/moderation/reports.js';
 import type { RoomReportContext } from './sockets/chat.js';
 
@@ -18,6 +22,9 @@ export interface CreateAppOptions {
   checkDb: () => Promise<boolean>;
   userStore?: UserStore;
   reportStore?: ReportStore;
+  adminStore?: AdminStore;
+  feedbackStore?: FeedbackStore;
+  profanityMatcher?: ProfanityMatcher;
   getOnlineCount?: () => number;
   blockByRoom?: (blockerId: string, roomId: string) => Promise<{ blocked: boolean }>;
   getReportContextForRoom?: (reporterId: string, roomId: string) => RoomReportContext | null;
@@ -42,6 +49,9 @@ export function createApp({
   checkDb,
   userStore,
   reportStore,
+  adminStore,
+  feedbackStore,
+  profanityMatcher,
   getOnlineCount,
   blockByRoom,
   getReportContextForRoom,
@@ -113,6 +123,14 @@ export function createApp({
 
   if (reportStore && getReportContextForRoom) {
     app.use(createReportsRouter({ config, reportStore, getReportContextForRoom, now }));
+  }
+
+  if (feedbackStore) {
+    app.use(createFeedbackRouter(config, feedbackStore, now));
+  }
+
+  if (adminStore && profanityMatcher) {
+    app.use(createAdminRouter({ config, adminStore, profanityMatcher, now }));
   }
 
   // Single-service production mode: serve built web assets from apps/web/dist
