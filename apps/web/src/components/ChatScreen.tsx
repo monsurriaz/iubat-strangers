@@ -58,18 +58,22 @@ export function ChatScreen({
   const [confirmNext, setConfirmNext] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
+  const [showConnected, setShowConnected] = useState(true);
 
   const confirmTimerRef = useRef<number | null>(null);
   const listEndRef = useRef<HTMLDivElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const isEnded = status !== 'active';
 
-  // Clear local confirmation/menu when room changes
+  // Clear local confirmation/menu and show brief "Connected" badge when room changes
   useEffect(() => {
     setConfirmNext(false);
     setMenuOpen(false);
     setDraft('');
     setRevealedIds({});
+    setShowConnected(true);
+    const timer = window.setTimeout(() => setShowConnected(false), 3_000);
+    return () => window.clearTimeout(timer);
   }, [roomId]);
 
   // Auto-scroll to latest message or typing bubble
@@ -174,8 +178,10 @@ export function ChatScreen({
   return (
     <div className="mx-auto flex h-[100dvh] w-full max-w-[660px] flex-col px-3 pb-3 pt-3">
       {/* Header pill */}
-      <header className="relative shrink-0 overflow-hidden rounded-2xl border border-surface-border bg-surface shadow-sm">
-        <PennantBar />
+      <header className="relative z-20 shrink-0 rounded-2xl border border-surface-border bg-surface shadow-sm">
+        <div className="overflow-hidden rounded-t-2xl">
+          <PennantBar />
+        </div>
         <div className="flex items-center justify-between px-3.5 py-2.5">
           <div className="flex min-w-0 items-center gap-3">
             <LogoBadge size="sm" />
@@ -292,6 +298,7 @@ export function ChatScreen({
         aria-relevant="additions"
       >
         <div className="space-y-1 pb-2 text-center text-xs text-surface-muted">
+          {showConnected && <p className="font-semibold text-brand-success">Connected</p>}
           <p>You&apos;re chatting with a random IUBAT student. Say hi!</p>
           <p>{CHAT_START_ANONYMOUS_NOTICE}</p>
         </div>

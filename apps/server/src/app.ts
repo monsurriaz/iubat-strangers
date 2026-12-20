@@ -39,8 +39,7 @@ const API_PREFIXES = [
   '/friends',
   '/blocks',
   '/reports',
-  '/feedback',
-  '/admin',
+  '/admin/',
   '/socket.io',
 ];
 
@@ -139,7 +138,13 @@ export function createApp({
     app.use(express.static(config.webDistDir, { index: false }));
 
     app.get('*', (req: Request, res: Response, next: NextFunction) => {
-      if (API_PREFIXES.some((prefix) => req.path === prefix || req.path.startsWith(`${prefix}/`))) {
+      if (
+        API_PREFIXES.some((prefix) =>
+          prefix.endsWith('/')
+            ? req.path.startsWith(prefix)
+            : req.path === prefix || req.path.startsWith(`${prefix}/`),
+        )
+      ) {
         next();
         return;
       }

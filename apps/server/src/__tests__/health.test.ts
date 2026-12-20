@@ -58,6 +58,14 @@ describe('createApp /health and single-service hosting', () => {
     expect(spaRouteRes.status).toBe(200);
     expect(spaRouteRes.text).toContain('IUBAT SPA');
 
+    const adminPageRes = await request(app).get('/admin');
+    expect(adminPageRes.status).toBe(200);
+    expect(adminPageRes.text).toContain('IUBAT SPA');
+
+    const feedbackPageRes = await request(app).get('/feedback');
+    expect(feedbackPageRes.status).toBe(200);
+    expect(feedbackPageRes.text).toContain('IUBAT SPA');
+
     const healthRes = await request(app).get('/health');
     expect(healthRes.status).toBe(200);
     expect(healthRes.body.status).toBe('ok');
