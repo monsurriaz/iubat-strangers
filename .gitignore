@@ -1,0 +1,25 @@
+/MASTER-BUILD.md
+/Notes.md
+/todo.md
+/DONE.md
+/PLANNING.md
+
+# Dependencies & build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Database dumps
+dumps/
+*.dump.sql
+
+# OS & editor
+.DS_Store
+*.log
+/Reference-log

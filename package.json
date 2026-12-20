@@ -1,0 +1,47 @@
+{
+  "name": "iubat-strangers",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Anonymous, text-only, random one-to-one chat web app for IUBAT students.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "workspaces": [
+    "packages/shared",
+    "apps/server",
+    "apps/web"
+  ],
+  "scripts": {
+    "build:shared": "npm --workspace=@iubat-strangers/shared run build",
+    "build:server": "npm --workspace=@iubat-strangers/server run build",
+    "build:web": "npm --workspace=@iubat-strangers/web run build",
+    "build": "npm run build:shared && npm run build:server && npm run build:web",
+    "start": "node apps/server/dist/index.js",
+    "dev:server": "npm --workspace=@iubat-strangers/server run dev",
+    "dev:web": "npm --workspace=@iubat-strangers/web run dev",
+    "migrate": "npm --workspace=@iubat-strangers/server run migrate",
+    "migrate:down": "npm --workspace=@iubat-strangers/server run migrate:down",
+    "db:dump": "node scripts/db-dump.mjs",
+    "db:restore": "node scripts/db-restore.mjs",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run build:shared && npm run typecheck --workspaces",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "ci": "npm run format:check && npm run lint && npm run build && npm run typecheck && npm run test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.18.0",
+    "@types/node": "^22.10.7",
+    "eslint": "^9.18.0",
+    "eslint-config-prettier": "^10.0.1",
+    "globals": "^15.14.0",
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.21.0",
+    "vitest": "^2.1.8"
+  }
+}

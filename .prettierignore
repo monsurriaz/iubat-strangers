@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+dumps
+package-lock.json
+MASTER-BUILD.md
+Notes.md
+todo.md
+DONE.md
+PLANNING.md

@@ -1,0 +1,15 @@
+node_modules
+dist
+coverage
+dumps
+.git
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+MASTER-BUILD.md
+Notes.md
+todo.md
+DONE.md
+PLANNING.md

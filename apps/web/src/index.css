@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-brand-primary: #008102;
+  --color-brand-accent: #7a1f2b;
+  --color-brand-danger: #e5484d;
+  --color-brand-success: #2fb67c;
+
+  --color-bg: #f5f9f6;
+  --color-surface: #ffffff;
+  --color-surface-alt: #eaf3ec;
+  --color-text: #0e1a12;
+  --color-muted: #5a6f61;
+  --color-border: #d3e2d8;
+}
+
+.dark {
+  --color-bg: #08130c;
+  --color-surface: #0f1e15;
+  --color-surface-alt: #16291d;
+  --color-text: #eaf5ee;
+  --color-muted: #8da799;
+  --color-border: #1f3a2a;
+}
+
+html,
+body,
+#root {
+  min-height: 100dvh;
+}
