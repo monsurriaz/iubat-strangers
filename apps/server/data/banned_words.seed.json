@@ -1,0 +1,7 @@
+[
+  { "word": "badword", "lang": "en", "severity": 2 },
+  { "word": "jerkface", "lang": "en", "severity": 1 },
+  { "word": "hateslur", "lang": "en", "severity": 3 },
+  { "word": "galitest", "lang": "banglish", "severity": 2 },
+  { "word": "গালিটেস্ট", "lang": "bn", "severity": 2 }
+]

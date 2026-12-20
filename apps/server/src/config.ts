@@ -111,6 +111,8 @@ export interface AppConfig {
   readonly reportRateLimitWindowMs: number;
   readonly restoreRateLimitMax: number;
   readonly restoreRateLimitWindowMs: number;
+  readonly guestCreateRateLimitMax: number;
+  readonly guestCreateRateLimitWindowMs: number;
 
   // Metrics rollup
   readonly metricsSampleIntervalMs: number;
@@ -238,6 +240,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     reportRateLimitWindowMs: parseIntEnv(env.REPORT_RATE_LIMIT_WINDOW_MS, 3_600_000),
     restoreRateLimitMax: parseIntEnv(env.RESTORE_RATE_LIMIT_MAX, 10),
     restoreRateLimitWindowMs: parseIntEnv(env.RESTORE_RATE_LIMIT_WINDOW_MS, 3_600_000),
+    guestCreateRateLimitMax: parseIntEnv(env.GUEST_CREATE_RATE_LIMIT_MAX, 30),
+    guestCreateRateLimitWindowMs: parseIntEnv(env.GUEST_CREATE_RATE_LIMIT_WINDOW_MS, 3_600_000),
 
     metricsSampleIntervalMs: parseIntEnv(env.METRICS_SAMPLE_INTERVAL_MS, 10_000),
     metricsFlushIntervalMs: parseIntEnv(env.METRICS_FLUSH_INTERVAL_MS, 3_600_000),
